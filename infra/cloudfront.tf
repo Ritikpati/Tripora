@@ -19,7 +19,6 @@ resource "aws_cloudfront_distribution" "site" {
   comment             = "${local.name} website"
   default_root_object = "index.html"
   price_class         = "PriceClass_100"
-  aliases             = local.use_domain ? [var.domain_name] : []
 
   origin {
     origin_id                = "site"
@@ -75,19 +74,7 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
-  dynamic "viewer_certificate" {
-    for_each = local.use_domain ? [] : [1]
-    content {
-      cloudfront_default_certificate = true
-    }
-  }
-
-  dynamic "viewer_certificate" {
-    for_each = local.use_domain ? [1] : []
-    content {
-      acm_certificate_arn      = aws_acm_certificate_validation.site[0].certificate_arn
-      ssl_support_method       = "sni-only"
-      minimum_protocol_version = "TLSv1.2_2021"
-    }
+  viewer_certificate {
+    cloudfront_default_certificate = true
   }
 }

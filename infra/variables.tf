@@ -13,16 +13,6 @@ variable "aws_region" {
   type        = string
 }
 
-variable "domain_name" {
-  description = "Optional custom domain for the website, e.g. travel.example.com. Leave empty to use the CloudFront domain."
-  type        = string
-}
-
-variable "hosted_zone_name" {
-  description = "Existing Route 53 public hosted zone that contains domain_name, e.g. example.com. Required when domain_name is set."
-  type        = string
-}
-
 variable "smtp_host" {
   description = "SMTP server hostname, e.g. smtp.gmail.com, smtp.sendgrid.net or your provider's host. Leave empty to turn email notifications off."
   type        = string

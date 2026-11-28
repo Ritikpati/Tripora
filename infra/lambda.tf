@@ -4,7 +4,7 @@ locals {
 
   smtp_password_param = "/${var.project_name}/${var.environment}/smtp-password"
 
-  # One entry per Lambda function (9 in total). Each function serves several API routes: the dispatcher in
+  # One entry per Lambda function (6 in total). Each function serves several API routes: the dispatcher in
   # backend/src/lib/router.js picks the handler from the route API Gateway matched.
   # `tables` lists exactly which tables the function may touch ("r" = read, "rw" = read/write).
   # Every function gets its own IAM role with only these permissions (least privilege).
@@ -12,17 +12,14 @@ locals {
     # --- Authentication integration (Cognito Post-Confirmation trigger) ---
     post_confirmation = { handler = "handlers/postConfirmation.handler", timeout = 15, memory = 256, mail = true, s3 = false, tables = { users = "rw" } }
 
-    # --- Public / customer ---
-    public_packages   = { handler = "routes/publicPackages.handler", timeout = 10, memory = 256, mail = false, s3 = false, tables = { packages = "r", reviews = "r" } }
-    customer_bookings = { handler = "routes/customerBookings.handler", timeout = 20, memory = 256, mail = true, s3 = false, tables = { packages = "rw", bookings = "rw", payments = "r", refunds = "rw", users = "r" } }
-    customer_payments = { handler = "routes/customerPayments.handler", timeout = 15, memory = 256, mail = true, s3 = false, tables = { bookings = "rw", payments = "rw", users = "r" } }
-    customer_account  = { handler = "routes/customerAccount.handler", timeout = 15, memory = 256, mail = false, s3 = false, tables = { users = "rw", reviews = "rw", bookings = "r", packages = "rw" } }
+    # --- Public / customer (catalogue, profile, reviews | bookings, payments) ---
+    customer_catalog = { handler = "routes/customerCatalog.handler", timeout = 15, memory = 256, mail = false, s3 = false, tables = { packages = "rw", reviews = "rw", users = "rw", bookings = "r" } }
+    customer_orders  = { handler = "routes/customerOrders.handler", timeout = 20, memory = 256, mail = true, s3 = false, tables = { packages = "rw", bookings = "rw", payments = "rw", refunds = "rw", users = "r" } }
 
     # --- Admin (every route also re-checks the admin group + Admins table in the backend) ---
-    admin_catalog = { handler = "routes/adminCatalog.handler", timeout = 20, memory = 512, mail = false, s3 = true, tables = { admins = "r", packages = "rw" } }
-    admin_orders  = { handler = "routes/adminOrders.handler", timeout = 20, memory = 256, mail = true, s3 = false, tables = { admins = "r", bookings = "rw", payments = "rw", packages = "rw", refunds = "rw", users = "r" } }
-    admin_people  = { handler = "routes/adminPeople.handler", timeout = 15, memory = 256, mail = false, s3 = false, tables = { admins = "r", users = "r", bookings = "r", payments = "r" } }
-    admin_stats   = { handler = "routes/adminStats.handler", timeout = 60, memory = 512, mail = true, s3 = false, tables = { admins = "r", users = "r", packages = "r", bookings = "rw", payments = "r", refunds = "r" } }
+    admin_catalog  = { handler = "routes/adminCatalog.handler", timeout = 20, memory = 512, mail = false, s3 = true, tables = { admins = "r", packages = "rw" } }
+    admin_orders   = { handler = "routes/adminOrders.handler", timeout = 20, memory = 256, mail = true, s3 = false, tables = { admins = "r", bookings = "rw", payments = "rw", packages = "rw", refunds = "rw", users = "r" } }
+    admin_insights = { handler = "routes/adminInsights.handler", timeout = 60, memory = 512, mail = true, s3 = false, tables = { admins = "r", users = "r", packages = "r", bookings = "rw", payments = "r", refunds = "r" } }
   }
 
   # Plain configuration only - no secrets are stored in environment variables (the SMTP password lives in SSM Parameter Store).

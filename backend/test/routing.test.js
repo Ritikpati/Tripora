@@ -19,8 +19,8 @@ for (const m of apiTf.matchAll(/= \{ api = "\w+", method = "(\w+)", path = "([^"
   routes[`${m[1]} /${m[2]}`] = m[3];
 }
 
-test('there are at most 10 Lambda functions (sandbox limit) and 29 API routes', () => {
-  assert.ok(Object.keys(functions).length <= 10, `found ${Object.keys(functions).length} functions`);
+test('there are exactly 6 Lambda functions and 29 API routes', () => {
+  assert.equal(Object.keys(functions).length, 6, `found ${Object.keys(functions).length} functions`);
   assert.equal(Object.keys(routes).length, 29);
 });
 
@@ -47,7 +47,7 @@ test('every handler file referenced by lambda.tf exists and exports its handler'
 });
 
 test('router dispatches by method + resource and returns 404 for unknown routes', async () => {
-  const pub = require('../src/routes/publicPackages');
+  const pub = require('../src/routes/customerCatalog');
   const res = await pub.handler({ httpMethod: 'GET', resource: '/packages', queryStringParameters: null });
   assert.equal(res.statusCode, 200);
   const miss = await pub.handler({ httpMethod: 'GET', resource: '/nope' });
@@ -57,7 +57,7 @@ test('router dispatches by method + resource and returns 404 for unknown routes'
 });
 
 test('the scheduled EventBridge event reaches the reminders job', async () => {
-  const stats = require('../src/routes/adminStats');
+  const stats = require('../src/routes/adminInsights');
   const res = await stats.handler({ source: 'aws.events' });
   assert.equal(res.statusCode, 200);
   assert.equal(typeof JSON.parse(res.body).sent, 'number');

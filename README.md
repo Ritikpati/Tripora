@@ -5,10 +5,9 @@ A complete tours & travels booking platform built only on **AWS serverless** ser
 | Layer | Service |
 |---|---|
 | Frontend hosting | Amazon S3 (private) + Amazon CloudFront (HTTPS) |
-| DNS (optional custom domain) | Amazon Route 53 (+ ACM certificate) |
 | Authentication | Amazon Cognito – one pool for customers, a **separate** pool for admins |
 | API | **3 Amazon API Gateways** (REST): public, customer and admin – the last two behind their own Cognito authorizer |
-| Backend | AWS Lambda (Node.js 22) – 9 functions (each serves a group of routes), one least-privilege IAM role each |
+| Backend | AWS Lambda (Node.js 22) – 6 functions (each serves a group of routes), one least-privilege IAM role each |
 | Database | Amazon DynamoDB – Users, Admins, Packages, Bookings, Payments, Refunds, Reviews |
 | Notifications | Email over **SMTP** (nodemailer) – customer emails and admin alerts; SMTP password in SSM Parameter Store |
 | Images | Private S3 bucket served through CloudFront (`/images/*`) |
@@ -22,7 +21,7 @@ No EC2, RDS, ECS, EKS, Docker or servers are used. (Lambda logs go to CloudWatch
 tripora/
 ├── backend/                 Node.js Lambda source (AWS SDK v3 ships with the runtime; nodemailer is bundled by `npm run build`)
 │   ├── src/handlers/        one file per area, one exported handler per API route
-│   ├── src/routes/          the 9 Lambda entry points (dispatch routes to handlers)
+│   ├── src/routes/          the Lambda entry points (6 functions in total) (dispatch routes to handlers)
 │   ├── src/lib/             auth, db, validation, refund policy, SMTP mailer, payment provider
 │   └── test/                node:test suite with an in-memory DynamoDB stand-in
 ├── frontend/                React + Vite + Tailwind (customer site + /admin portal)

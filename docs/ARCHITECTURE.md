@@ -30,17 +30,17 @@ Auth: **none** = public API, **user** = customer API, **admin** = admin API (all
 
 | Method & path | Lambda function | Auth |
 |---|---|---|
-| GET /packages · GET /packages/{packageId} | public_packages | none |
-| POST /bookings · GET /bookings · GET /bookings/{bookingId} · POST /bookings/{bookingId}/cancel | customer_bookings | user |
-| POST /payments/initiate · POST /payments/verify | customer_payments | user |
-| GET /profile · PUT /profile · POST /reviews | customer_account | user |
+| GET /packages · GET /packages/{packageId} | customer_catalog | none |
+| POST /bookings · GET /bookings · GET /bookings/{bookingId} · POST /bookings/{bookingId}/cancel | customer_orders | user |
+| POST /payments/initiate · POST /payments/verify | customer_orders | user |
+| GET /profile · PUT /profile · POST /reviews | customer_catalog | user |
 | GET · POST /admin/packages · PUT · DELETE /admin/packages/{packageId} · POST /admin/uploads | admin_catalog | admin |
 | GET /admin/bookings · POST /admin/bookings/{bookingId}/confirm · /cancel · GET /admin/refunds · POST /admin/refunds/{refundId}/approve · /reject | admin_orders | admin |
-| GET /admin/me · GET /admin/users · GET /admin/users/{userId}/bookings · GET /admin/payments | admin_people | admin |
-| GET /admin/dashboard · GET /admin/reports · POST /admin/reminders/send (and the optional daily schedule) | admin_stats | admin |
+| GET /admin/me · GET /admin/users · GET /admin/users/{userId}/bookings · GET /admin/payments | admin_insights | admin |
+| GET /admin/dashboard · GET /admin/reports · POST /admin/reminders/send (and the optional daily schedule) | admin_insights | admin |
 | Cognito Post-Confirmation trigger (welcome email) | post_confirmation | – |
 
-**9 Lambda functions serve the 29 routes.** Each function's code is `backend/src/routes/<name>.js`, a small dispatcher (`lib/router.js`) that looks at the method and route API Gateway matched and calls the right handler from `backend/src/handlers/`. A test (`test/routing.test.js`) checks that every route in `infra/api.tf` is served by exactly the function Terraform points it at.
+**6 Lambda functions serve the 29 routes** (`post_confirmation`, `customer_catalog`, `customer_orders`, `admin_catalog`, `admin_orders`, `admin_insights`). Each function's code is `backend/src/routes/<name>.js`, a small dispatcher (`lib/router.js`) that looks at the method and route API Gateway matched and calls the right handler from `backend/src/handlers/`. A test (`test/routing.test.js`) checks that every route in `infra/api.tf` is served by exactly the function Terraform points it at.
 
 `/payments/initiate` and the admin routes beyond the prompt's list (`/admin/me`, `/admin/packages` GET, `/admin/uploads`, `/admin/payments`, `/admin/reports`, `/admin/reminders/send`, `/admin/bookings/{id}/confirm|cancel`, `/admin/users/{id}/bookings`) are needed by the screens the prompt asks for.
 

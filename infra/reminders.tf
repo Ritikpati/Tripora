@@ -9,14 +9,14 @@ resource "aws_cloudwatch_event_rule" "reminders" {
 resource "aws_cloudwatch_event_target" "reminders" {
   count = var.enable_reminder_schedule ? 1 : 0
   rule  = aws_cloudwatch_event_rule.reminders[0].name
-  arn   = aws_lambda_function.fn["admin_stats"].arn
+  arn   = aws_lambda_function.fn["admin_insights"].arn
 }
 
 resource "aws_lambda_permission" "reminders" {
   count         = var.enable_reminder_schedule ? 1 : 0
   statement_id  = "AllowEventBridgeInvoke"
   action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.fn["admin_stats"].function_name
+  function_name = aws_lambda_function.fn["admin_insights"].function_name
   principal     = "events.amazonaws.com"
   source_arn    = aws_cloudwatch_event_rule.reminders[0].arn
 }

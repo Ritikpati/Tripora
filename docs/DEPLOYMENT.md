@@ -1,7 +1,7 @@
 # Deployment guide
 
 ## 0. Prerequisites
-* An AWS account and credentials (`aws configure`) with permission to create IAM roles, Lambda, API Gateway, DynamoDB, Cognito, S3, CloudFront, SSM Parameter Store (and Route 53/ACM for a custom domain).
+* An AWS account and credentials (`aws configure`) with permission to create IAM roles, Lambda, API Gateway, DynamoDB, Cognito, S3, CloudFront, SSM Parameter Store.
 * Terraform **1.10 or newer**, AWS CLI v2, Node.js 20+ (22 recommended), bash, and an **SMTP account** (host, port, user name, password) from your email provider.
 * Region: `us-east-1` by default (change `aws_region`). CloudFront certificates are always created in us-east-1 automatically.
 
@@ -16,7 +16,7 @@ terraform validate
 terraform plan
 terraform apply
 ```
-What Terraform creates (roughly 310 resources – expect a long plan): 7 DynamoDB tables with GSIs, 2 Cognito pools + clients + `admin` group, 9 Lambda functions with their own IAM roles and log groups, the **three** REST APIs (public 2 routes, customer 9, admin 18, each with CORS, its own stage and – for customer/admin – its own Cognito authorizer), an SSM parameter for the SMTP password, 2 private S3 buckets, a CloudFront distribution (Origin Access Control, SPA fallback, `/images/*` behaviour) and `config.json` (the runtime settings the React app reads).
+What Terraform creates (roughly 310 resources – expect a long plan): 7 DynamoDB tables with GSIs, 2 Cognito pools + clients + `admin` group, 6 Lambda functions with their own IAM roles and log groups, the **three** REST APIs (public 2 routes, customer 9, admin 18, each with CORS, its own stage and – for customer/admin – its own Cognito authorizer), an SSM parameter for the SMTP password, 2 private S3 buckets, a CloudFront distribution (Origin Access Control, SPA fallback, `/images/*` behaviour) and `config.json` (the runtime settings the React app reads).
 
 Useful outputs: `terraform output` (site_url, admin_portal_url, public_api_url, customer_api_url, admin_api_url, pool IDs, table names).
 
@@ -63,13 +63,12 @@ Note: the sign-up *verification code* and *forgot-password* emails are sent by C
 ### 1.5 Travel reminders
 Admin portal → Overview → **Send travel reminders**, or set `enable_reminder_schedule = true` for a daily 09:00 IST run (EventBridge). Reminders go out `reminder_days_before` days ahead (default 2), once per booking.
 
-## 2. Custom domain (Route 53)
-1. Have a public hosted zone for your domain in Route 53 (*Route 53 → Hosted zones*).
-2. In `terraform.tfvars` set `domain_name = "travel.example.com"` and `hosted_zone_name = "example.com"`.
-3. `terraform apply`. Terraform requests an ACM certificate (us-east-1), creates the DNS validation records, waits for validation (a few minutes), attaches it to CloudFront and creates the A/AAAA alias records.
-4. Set `cors_allow_origin = "https://travel.example.com"` and apply again to lock the API to your site.
+## 2. Website and admin URLs (CloudFront, no Route 53)
+No custom domain or Route 53 is used. After `terraform apply`, one CloudFront distribution serves both sides:
+* Customer website: the `site_url` output (`https://dxxxxxxxx.cloudfront.net`)
+* Admin portal: the `admin_portal_url` output (the same URL + `/admin/login`)
 
-If your domain's DNS is hosted elsewhere, leave both variables empty, use the CloudFront URL, and create a CNAME manually after adding an ACM certificate yourself.
+Optionally set `cors_allow_origin = "https://dxxxxxxxx.cloudfront.net"` (your `cloudfront_domain_name` output) and apply again to lock the APIs to your site.
 
 ## 3. GitHub Actions (optional CI/CD with access keys)
 The workflow runs the tests, builds the backend, runs `terraform apply` with your committed `infra/terraform.tfvars`, then builds and uploads the frontend and invalidates CloudFront. It signs in to AWS with an access key (no OIDC).
@@ -97,7 +96,7 @@ npm run dev          # http://localhost:5173
 Set `cors_allow_origin = "*"` (default) while developing locally.
 
 ## 5. Manual AWS Console deployment (what Terraform automates)
-Use this only if you cannot run Terraform. Names are suggestions; keep them consistent. Region: one region for everything (CloudFront/ACM resources are global/us-east-1).
+Use this only if you cannot run Terraform. Names are suggestions; keep them consistent. Region: one region for everything (CloudFront is global).
 
 1. **DynamoDB** → *Create table* ×7, all *On-demand*. For each, add the global secondary indexes (projection **All**):
 
@@ -121,7 +120,6 @@ Use this only if you cannot run Terraform. Names are suggestions; keep them cons
 8. **CloudFront** → *Create distribution*: origin 1 = site bucket with **Origin access control**; origin 2 = images bucket (same OAC) with behaviour `images/*`; default root object `index.html`; custom error responses 403 and 404 → `/index.html` with 200; viewer protocol *Redirect HTTP to HTTPS*. Copy the generated bucket policies onto both buckets.
 9. **config.json**: create `config.json` in the site bucket with `publicApiUrl`, `customerApiUrl`, `adminApiUrl` (the three stage invoke URLs), `userPoolId`, `userPoolClientId`, `adminPoolId`, `adminPoolClientId`, `paymentMode` = `simulation`, `imagesBaseUrl` = `""`.
 10. **Frontend**: build and upload `dist/` to the site bucket, then invalidate `/*`.
-11. **Route 53**: request a certificate in ACM (us-east-1), add the CNAME validation records, attach it to CloudFront with your domain as alternate domain name, then create an **A (alias)** and **AAAA (alias)** record pointing to the distribution.
 
 ## 6. Updating
 * Backend change → `cd backend && npm run build`, then `terraform apply` (the zip hash changes, all functions update).

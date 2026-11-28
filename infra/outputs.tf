@@ -71,8 +71,3 @@ output "smtp_password_parameter" {
   description = "SSM parameter that must hold the SMTP password (set it once with `aws ssm put-parameter ... --overwrite`)."
   value       = aws_ssm_parameter.smtp_password.name
 }
-
-output "route53_name_servers" {
-  description = "Only relevant if you manage DNS elsewhere."
-  value       = local.use_domain ? data.aws_route53_zone.zone[0].name_servers : []
-}

@@ -4,9 +4,7 @@ project_name = "tripora"
 environment  = "prod"
 aws_region   = "us-east-1"
 
-# Custom domain: keep both "" to use the CloudFront URL
-domain_name      = "travel"
-hosted_zone_name = "364218292370.realhandsonlabs.net "
+# No custom domain / Route 53: both the website and the admin portal are served from the CloudFront URL.
 
 # Email over SMTP (smtp_host = "" turns email off)
 smtp_host                = "smtp.gmail.com"
