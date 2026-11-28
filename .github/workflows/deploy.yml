@@ -1,10 +1,9 @@
 name: Deploy Tripora
 
-# One-time setup (see docs/DEPLOYMENT.md, section "GitHub Actions"):
-#  - an S3 bucket for Terraform state (secret TF_STATE_BUCKET)
-#  - an IAM role GitHub can assume through OIDC (secret AWS_ROLE_ARN)
-#  - optional repository variables: AWS_REGION, DOMAIN_NAME, HOSTED_ZONE_NAME, ADMIN_EMAIL,
-#    SMTP_HOST, SMTP_PORT, SMTP_USERNAME, MAIL_FROM (the SMTP password is NOT set here - it lives in SSM Parameter Store)
+# Setup:
+#  - secret AWS_ROLE_ARN : IAM role GitHub assumes through OIDC
+#  - infra/terraform.tfvars and infra/backend.tf are committed (no secrets in them;
+#    the SMTP password lives in SSM Parameter Store)
 on:
   push:
     branches: [main]
@@ -19,15 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
-  TF_VAR_aws_region: ${{ vars.AWS_REGION || 'us-east-1' }}
-  TF_VAR_domain_name: ${{ vars.DOMAIN_NAME || '' }}
-  TF_VAR_hosted_zone_name: ${{ vars.HOSTED_ZONE_NAME || '' }}
-  TF_VAR_admin_notification_email: ${{ vars.ADMIN_EMAIL || '' }}
-  TF_VAR_smtp_host: ${{ vars.SMTP_HOST || '' }}
-  TF_VAR_smtp_port: ${{ vars.SMTP_PORT || '587' }}
-  TF_VAR_smtp_username: ${{ vars.SMTP_USERNAME || '' }}
-  TF_VAR_mail_from: ${{ vars.MAIL_FROM || '' }}
+  AWS_REGION: us-east-1
 
 jobs:
   test-backend:
@@ -51,17 +42,9 @@ jobs:
       # Bundles the Lambda code together with nodemailer into backend/dist (Terraform zips that folder).
       - name: Build backend
         working-directory: backend
-        run: npm ci && npm run build
-
-      # TEMPORARY: prints the subject GitHub sends so you can match it in the IAM trust policy. Remove when OIDC works.
-      - name: Show OIDC subject
         run: |
-          TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          PAYLOAD=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
-          PAD=$(( (4 - ${#PAYLOAD} % 4) % 4 ))
-          PAYLOAD="${PAYLOAD}$(printf '=%.0s' $(seq 1 $PAD))"
-          echo "$PAYLOAD" | base64 -d | jq '{sub, aud}'
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -74,15 +57,15 @@ jobs:
 
       - name: Terraform init (remote state)
         working-directory: infra
-        run: terraform init
+        run: terraform init -input=false
 
       - name: Terraform validate
         working-directory: infra
         run: terraform validate
-        
+
       - name: Terraform plan
         working-directory: infra
-        run: terraform plan
+        run: terraform plan -input=false
 
       - name: Terraform apply
         working-directory: infra
@@ -95,10 +78,6 @@ jobs:
           echo "site_bucket=$(terraform output -raw site_bucket)" >> "$GITHUB_OUTPUT"
           echo "distribution_id=$(terraform output -raw cloudfront_distribution_id)" >> "$GITHUB_OUTPUT"
           echo "site_url=$(terraform output -raw site_url)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
 
       - name: Build frontend
         working-directory: frontend
