@@ -1,16 +1,17 @@
 name: Deploy Tripora
 
-# Setup:
-#  - secret AWS_ROLE_ARN : IAM role GitHub assumes through OIDC
-#  - infra/terraform.tfvars and infra/backend.tf are committed (no secrets in them;
-#    the SMTP password lives in SSM Parameter Store)
+# Setup (GitHub repo -> Settings -> Secrets and variables -> Actions):
+#   SECRETS   : AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
+#               AWS_SESSION_TOKEN (only if your sandbox gives temporary keys)
+#   VARIABLES : AWS_REGION, TF_STATE_BUCKET
+# All infrastructure settings come from the committed infra/terraform.tfvars (no secrets in it).
+# The SMTP password is NOT stored here - it lives in AWS SSM Parameter Store (docs/DEPLOYMENT.md, section 1.4).
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: read
 
 concurrency:
@@ -18,7 +19,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AWS_REGION: us-east-1
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
 
 jobs:
   test-backend:
@@ -39,6 +43,19 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
 
+      - name: Check settings
+        run: |
+          missing=0
+          for v in AWS_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "Missing GitHub secret/variable: $v"; missing=1; fi
+          done
+          if [ -z "${{ vars.TF_STATE_BUCKET }}" ]; then echo "Missing GitHub variable: TF_STATE_BUCKET"; missing=1; fi
+          test -f infra/terraform.tfvars || { echo "infra/terraform.tfvars is not committed"; missing=1; }
+          exit $missing
+
+      - name: Who am I (checks the access keys)
+        run: aws sts get-caller-identity
+
       # Bundles the Lambda code together with nodemailer into backend/dist (Terraform zips that folder).
       - name: Build backend
         working-directory: backend
@@ -46,18 +63,17 @@ jobs:
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npm run build
 
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.10.5
 
-      - name: Terraform init (remote state)
+      - name: Terraform init (remote state in S3)
         working-directory: infra
-        run: terraform init -input=false
+        run: |
+          [ -f backend.tf ] || cp backend.tf.example backend.tf
+          terraform init -input=false \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="region=${{ vars.AWS_REGION }}"
 
       - name: Terraform validate
         working-directory: infra

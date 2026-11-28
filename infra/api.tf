@@ -38,35 +38,35 @@ resource "aws_api_gateway_authorizer" "admin" {
 
 locals {
   routes = {
-    get_packages          = { api = "public", method = "GET", path = "packages", fn = "get_packages" }
-    get_package           = { api = "public", method = "GET", path = "packages/{packageId}", fn = "get_package" }
-    create_booking        = { api = "customer", method = "POST", path = "bookings", fn = "create_booking" }
-    list_bookings         = { api = "customer", method = "GET", path = "bookings", fn = "list_bookings" }
-    get_booking           = { api = "customer", method = "GET", path = "bookings/{bookingId}", fn = "get_booking" }
-    cancel_booking        = { api = "customer", method = "POST", path = "bookings/{bookingId}/cancel", fn = "cancel_booking" }
-    initiate_payment      = { api = "customer", method = "POST", path = "payments/initiate", fn = "initiate_payment" }
-    verify_payment        = { api = "customer", method = "POST", path = "payments/verify", fn = "verify_payment" }
-    get_profile           = { api = "customer", method = "GET", path = "profile", fn = "get_profile" }
-    update_profile        = { api = "customer", method = "PUT", path = "profile", fn = "update_profile" }
-    submit_review         = { api = "customer", method = "POST", path = "reviews", fn = "submit_review" }
-    admin_me              = { api = "admin", method = "GET", path = "admin/me", fn = "admin_me" }
-    admin_dashboard       = { api = "admin", method = "GET", path = "admin/dashboard", fn = "admin_dashboard" }
-    admin_reports         = { api = "admin", method = "GET", path = "admin/reports", fn = "admin_reports" }
-    admin_send_reminders  = { api = "admin", method = "POST", path = "admin/reminders/send", fn = "admin_send_reminders" }
-    admin_list_packages   = { api = "admin", method = "GET", path = "admin/packages", fn = "admin_list_packages" }
-    admin_create_package  = { api = "admin", method = "POST", path = "admin/packages", fn = "admin_create_package" }
-    admin_update_package  = { api = "admin", method = "PUT", path = "admin/packages/{packageId}", fn = "admin_update_package" }
-    admin_delete_package  = { api = "admin", method = "DELETE", path = "admin/packages/{packageId}", fn = "admin_delete_package" }
-    admin_upload_image    = { api = "admin", method = "POST", path = "admin/uploads", fn = "admin_upload_image" }
-    admin_list_bookings   = { api = "admin", method = "GET", path = "admin/bookings", fn = "admin_list_bookings" }
-    admin_confirm_booking = { api = "admin", method = "POST", path = "admin/bookings/{bookingId}/confirm", fn = "admin_confirm_booking" }
-    admin_cancel_booking  = { api = "admin", method = "POST", path = "admin/bookings/{bookingId}/cancel", fn = "admin_cancel_booking" }
-    admin_list_users      = { api = "admin", method = "GET", path = "admin/users", fn = "admin_list_users" }
-    admin_user_bookings   = { api = "admin", method = "GET", path = "admin/users/{userId}/bookings", fn = "admin_user_bookings" }
-    admin_list_payments   = { api = "admin", method = "GET", path = "admin/payments", fn = "admin_list_payments" }
-    admin_list_refunds    = { api = "admin", method = "GET", path = "admin/refunds", fn = "admin_list_refunds" }
-    admin_approve_refund  = { api = "admin", method = "POST", path = "admin/refunds/{refundId}/approve", fn = "admin_approve_refund" }
-    admin_reject_refund   = { api = "admin", method = "POST", path = "admin/refunds/{refundId}/reject", fn = "admin_reject_refund" }
+    get_packages          = { api = "public", method = "GET", path = "packages", fn = "public_packages" }
+    get_package           = { api = "public", method = "GET", path = "packages/{packageId}", fn = "public_packages" }
+    create_booking        = { api = "customer", method = "POST", path = "bookings", fn = "customer_bookings" }
+    list_bookings         = { api = "customer", method = "GET", path = "bookings", fn = "customer_bookings" }
+    get_booking           = { api = "customer", method = "GET", path = "bookings/{bookingId}", fn = "customer_bookings" }
+    cancel_booking        = { api = "customer", method = "POST", path = "bookings/{bookingId}/cancel", fn = "customer_bookings" }
+    initiate_payment      = { api = "customer", method = "POST", path = "payments/initiate", fn = "customer_payments" }
+    verify_payment        = { api = "customer", method = "POST", path = "payments/verify", fn = "customer_payments" }
+    get_profile           = { api = "customer", method = "GET", path = "profile", fn = "customer_account" }
+    update_profile        = { api = "customer", method = "PUT", path = "profile", fn = "customer_account" }
+    submit_review         = { api = "customer", method = "POST", path = "reviews", fn = "customer_account" }
+    admin_me              = { api = "admin", method = "GET", path = "admin/me", fn = "admin_people" }
+    admin_dashboard       = { api = "admin", method = "GET", path = "admin/dashboard", fn = "admin_stats" }
+    admin_reports         = { api = "admin", method = "GET", path = "admin/reports", fn = "admin_stats" }
+    admin_send_reminders  = { api = "admin", method = "POST", path = "admin/reminders/send", fn = "admin_stats" }
+    admin_list_packages   = { api = "admin", method = "GET", path = "admin/packages", fn = "admin_catalog" }
+    admin_create_package  = { api = "admin", method = "POST", path = "admin/packages", fn = "admin_catalog" }
+    admin_update_package  = { api = "admin", method = "PUT", path = "admin/packages/{packageId}", fn = "admin_catalog" }
+    admin_delete_package  = { api = "admin", method = "DELETE", path = "admin/packages/{packageId}", fn = "admin_catalog" }
+    admin_upload_image    = { api = "admin", method = "POST", path = "admin/uploads", fn = "admin_catalog" }
+    admin_list_bookings   = { api = "admin", method = "GET", path = "admin/bookings", fn = "admin_orders" }
+    admin_confirm_booking = { api = "admin", method = "POST", path = "admin/bookings/{bookingId}/confirm", fn = "admin_orders" }
+    admin_cancel_booking  = { api = "admin", method = "POST", path = "admin/bookings/{bookingId}/cancel", fn = "admin_orders" }
+    admin_list_users      = { api = "admin", method = "GET", path = "admin/users", fn = "admin_people" }
+    admin_user_bookings   = { api = "admin", method = "GET", path = "admin/users/{userId}/bookings", fn = "admin_people" }
+    admin_list_payments   = { api = "admin", method = "GET", path = "admin/payments", fn = "admin_people" }
+    admin_list_refunds    = { api = "admin", method = "GET", path = "admin/refunds", fn = "admin_orders" }
+    admin_approve_refund  = { api = "admin", method = "POST", path = "admin/refunds/{refundId}/approve", fn = "admin_orders" }
+    admin_reject_refund   = { api = "admin", method = "POST", path = "admin/refunds/{refundId}/reject", fn = "admin_orders" }
   }
 
   # Every path prefix of every route needs its own API Gateway resource, per API (max depth here is 4).

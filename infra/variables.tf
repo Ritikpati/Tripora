@@ -24,7 +24,7 @@ variable "hosted_zone_name" {
 }
 
 variable "smtp_host" {
-  description = "SMTP server hostname, e.g. smtp.gmail.com or smtp.sendgrid.net. Leave empty to turn email notifications off."
+  description = "SMTP server hostname, e.g. smtp.gmail.com, smtp.sendgrid.net or your provider's host. Leave empty to turn email notifications off."
   type        = string
 }
 
@@ -44,12 +44,12 @@ variable "smtp_username" {
 }
 
 variable "mail_from" {
-  description = "Sender shown on every email, e.g. \"Tripora <no-reply@yourdomain.com>\"."
+  description = "Sender shown on every email, e.g. \"Tripora <no-reply@yourdomain.com>\". Must be an address your SMTP provider allows you to send from."
   type        = string
 }
 
 variable "admin_notification_email" {
-  description = "Email address that receives admin alerts (new bookings, refund requests). Use an empty string for none."
+  description = "Optional email address that receives admin alerts (new bookings, refund requests)."
   type        = string
 }
 
@@ -59,7 +59,7 @@ variable "payment_mode" {
 }
 
 variable "refund_pct_5_to_9" {
-  description = "Refund percentage for cancellations 5 to 9 days before travel."
+  description = "Refund percentage for cancellations 5 to 9 days before travel (the prompt leaves this to the configured policy)."
   type        = number
 
   validation {
@@ -84,11 +84,11 @@ variable "reminder_days_before" {
 }
 
 variable "lambda_runtime" {
-  description = "Lambda Node.js runtime, e.g. nodejs22.x."
+  description = "Lambda Node.js runtime."
   type        = string
 }
 
 variable "log_retention_days" {
-  description = "CloudWatch Logs retention for Lambda functions, in days."
+  description = "CloudWatch Logs retention for Lambda functions."
   type        = number
 }

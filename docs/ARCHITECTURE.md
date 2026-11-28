@@ -28,32 +28,19 @@ Seat accounting: creating a booking decrements `Packages.AvailableSeats` in the 
 ## API routes
 Auth: **none** = public API, **user** = customer API, **admin** = admin API (all `/admin/*` routes).
 
-| Method & path | Lambda | Auth |
+| Method & path | Lambda function | Auth |
 |---|---|---|
-| GET /packages | get_packages | none |
-| GET /packages/{packageId} | get_package | none |
-| POST /bookings | create_booking | user |
-| GET /bookings | list_bookings | user |
-| GET /bookings/{bookingId} | get_booking | user |
-| POST /bookings/{bookingId}/cancel | cancel_booking | user |
-| POST /payments/initiate | initiate_payment | user |
-| POST /payments/verify | verify_payment | user |
-| GET /profile · PUT /profile | get_profile · update_profile | user |
-| POST /reviews | submit_review | user |
-| GET /admin/me | admin_me | admin |
-| GET /admin/dashboard | admin_dashboard | admin |
-| GET /admin/reports | admin_reports | admin |
-| POST /admin/reminders/send | admin_send_reminders | admin |
-| GET · POST /admin/packages | admin_list_packages · admin_create_package | admin |
-| PUT · DELETE /admin/packages/{packageId} | admin_update_package · admin_delete_package | admin |
-| POST /admin/uploads | admin_upload_image | admin |
-| GET /admin/bookings | admin_list_bookings | admin |
-| POST /admin/bookings/{bookingId}/confirm · /cancel | admin_confirm_booking · admin_cancel_booking | admin |
-| GET /admin/users | admin_list_users | admin |
-| GET /admin/users/{userId}/bookings | admin_user_bookings | admin |
-| GET /admin/payments | admin_list_payments | admin |
-| GET /admin/refunds | admin_list_refunds | admin |
-| POST /admin/refunds/{refundId}/approve · /reject | admin_approve_refund · admin_reject_refund | admin |
+| GET /packages · GET /packages/{packageId} | public_packages | none |
+| POST /bookings · GET /bookings · GET /bookings/{bookingId} · POST /bookings/{bookingId}/cancel | customer_bookings | user |
+| POST /payments/initiate · POST /payments/verify | customer_payments | user |
+| GET /profile · PUT /profile · POST /reviews | customer_account | user |
+| GET · POST /admin/packages · PUT · DELETE /admin/packages/{packageId} · POST /admin/uploads | admin_catalog | admin |
+| GET /admin/bookings · POST /admin/bookings/{bookingId}/confirm · /cancel · GET /admin/refunds · POST /admin/refunds/{refundId}/approve · /reject | admin_orders | admin |
+| GET /admin/me · GET /admin/users · GET /admin/users/{userId}/bookings · GET /admin/payments | admin_people | admin |
+| GET /admin/dashboard · GET /admin/reports · POST /admin/reminders/send (and the optional daily schedule) | admin_stats | admin |
+| Cognito Post-Confirmation trigger (welcome email) | post_confirmation | – |
+
+**9 Lambda functions serve the 29 routes.** Each function's code is `backend/src/routes/<name>.js`, a small dispatcher (`lib/router.js`) that looks at the method and route API Gateway matched and calls the right handler from `backend/src/handlers/`. A test (`test/routing.test.js`) checks that every route in `infra/api.tf` is served by exactly the function Terraform points it at.
 
 `/payments/initiate` and the admin routes beyond the prompt's list (`/admin/me`, `/admin/packages` GET, `/admin/uploads`, `/admin/payments`, `/admin/reports`, `/admin/reminders/send`, `/admin/bookings/{id}/confirm|cancel`, `/admin/users/{id}/bookings`) are needed by the screens the prompt asks for.
 

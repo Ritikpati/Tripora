@@ -4,44 +4,25 @@ locals {
 
   smtp_password_param = "/${var.project_name}/${var.environment}/smtp-password"
 
-  # One entry per Lambda function. `tables` lists exactly which tables the function may touch ("r" = read, "rw" = read/write).
+  # One entry per Lambda function (9 in total). Each function serves several API routes: the dispatcher in
+  # backend/src/lib/router.js picks the handler from the route API Gateway matched.
+  # `tables` lists exactly which tables the function may touch ("r" = read, "rw" = read/write).
   # Every function gets its own IAM role with only these permissions (least privilege).
   functions = {
-    # --- Authentication integration (Cognito trigger) ---
+    # --- Authentication integration (Cognito Post-Confirmation trigger) ---
     post_confirmation = { handler = "handlers/postConfirmation.handler", timeout = 15, memory = 256, mail = true, s3 = false, tables = { users = "rw" } }
 
     # --- Public / customer ---
-    get_packages     = { handler = "handlers/packages.listPackages", timeout = 10, memory = 256, mail = false, s3 = false, tables = { packages = "r" } }
-    get_package      = { handler = "handlers/packages.getPackage", timeout = 10, memory = 256, mail = false, s3 = false, tables = { packages = "r", reviews = "r" } }
-    create_booking   = { handler = "handlers/bookings.createBooking", timeout = 15, memory = 256, mail = true, s3 = false, tables = { packages = "rw", bookings = "rw", users = "r" } }
-    list_bookings    = { handler = "handlers/bookings.listBookings", timeout = 10, memory = 256, mail = false, s3 = false, tables = { bookings = "r" } }
-    get_booking      = { handler = "handlers/bookings.getBooking", timeout = 10, memory = 256, mail = false, s3 = false, tables = { bookings = "r", payments = "r", refunds = "r", packages = "r" } }
-    cancel_booking   = { handler = "handlers/bookings.cancelBooking", timeout = 20, memory = 256, mail = true, s3 = false, tables = { bookings = "rw", packages = "rw", payments = "r", refunds = "rw", users = "r" } }
-    initiate_payment = { handler = "handlers/payments.initiatePayment", timeout = 10, memory = 256, mail = false, s3 = false, tables = { bookings = "r", payments = "rw" } }
-    verify_payment   = { handler = "handlers/payments.verifyPayment", timeout = 15, memory = 256, mail = true, s3 = false, tables = { bookings = "rw", payments = "rw", users = "r" } }
-    get_profile      = { handler = "handlers/profile.getProfile", timeout = 10, memory = 256, mail = false, s3 = false, tables = { users = "rw" } }
-    update_profile   = { handler = "handlers/profile.updateProfile", timeout = 10, memory = 256, mail = false, s3 = false, tables = { users = "rw" } }
-    submit_review    = { handler = "handlers/reviews.submitReview", timeout = 15, memory = 256, mail = false, s3 = false, tables = { reviews = "rw", bookings = "r", packages = "rw", users = "r" } }
+    public_packages   = { handler = "routes/publicPackages.handler", timeout = 10, memory = 256, mail = false, s3 = false, tables = { packages = "r", reviews = "r" } }
+    customer_bookings = { handler = "routes/customerBookings.handler", timeout = 20, memory = 256, mail = true, s3 = false, tables = { packages = "rw", bookings = "rw", payments = "r", refunds = "rw", users = "r" } }
+    customer_payments = { handler = "routes/customerPayments.handler", timeout = 15, memory = 256, mail = true, s3 = false, tables = { bookings = "rw", payments = "rw", users = "r" } }
+    customer_account  = { handler = "routes/customerAccount.handler", timeout = 15, memory = 256, mail = false, s3 = false, tables = { users = "rw", reviews = "rw", bookings = "r", packages = "rw" } }
 
-    # --- Admin (every handler also re-checks the admin group + Admins table on the backend) ---
-    admin_me               = { handler = "handlers/adminPeople.me", timeout = 10, memory = 256, mail = false, s3 = false, tables = { admins = "r" } }
-    admin_dashboard        = { handler = "handlers/adminStats.dashboard", timeout = 30, memory = 512, mail = false, s3 = false, tables = { admins = "r", users = "r", packages = "r", bookings = "r", payments = "r", refunds = "r" } }
-    admin_reports          = { handler = "handlers/adminStats.reports", timeout = 30, memory = 512, mail = false, s3 = false, tables = { admins = "r", bookings = "r", payments = "r" } }
-    admin_send_reminders   = { handler = "handlers/adminStats.sendReminders", timeout = 60, memory = 256, mail = true, s3 = false, tables = { admins = "r", bookings = "rw", users = "r" } }
-    admin_list_packages    = { handler = "handlers/adminPackages.listPackages", timeout = 10, memory = 256, mail = false, s3 = false, tables = { admins = "r", packages = "r" } }
-    admin_create_package   = { handler = "handlers/adminPackages.createPackage", timeout = 10, memory = 256, mail = false, s3 = false, tables = { admins = "r", packages = "rw" } }
-    admin_update_package   = { handler = "handlers/adminPackages.updatePackage", timeout = 10, memory = 256, mail = false, s3 = false, tables = { admins = "r", packages = "rw" } }
-    admin_delete_package   = { handler = "handlers/adminPackages.deletePackage", timeout = 10, memory = 256, mail = false, s3 = false, tables = { admins = "r", packages = "rw" } }
-    admin_upload_image     = { handler = "handlers/adminPackages.uploadImage", timeout = 20, memory = 512, mail = false, s3 = true, tables = { admins = "r" } }
-    admin_list_bookings    = { handler = "handlers/adminBookings.listBookings", timeout = 15, memory = 256, mail = false, s3 = false, tables = { admins = "r", bookings = "r" } }
-    admin_confirm_booking  = { handler = "handlers/adminBookings.confirmBooking", timeout = 15, memory = 256, mail = true, s3 = false, tables = { admins = "r", bookings = "rw", payments = "rw", users = "r" } }
-    admin_cancel_booking   = { handler = "handlers/adminBookings.cancelBooking", timeout = 20, memory = 256, mail = true, s3 = false, tables = { admins = "r", bookings = "rw", packages = "rw", payments = "r", refunds = "rw", users = "r" } }
-    admin_list_users       = { handler = "handlers/adminPeople.listUsers", timeout = 15, memory = 256, mail = false, s3 = false, tables = { admins = "r", users = "r" } }
-    admin_user_bookings    = { handler = "handlers/adminPeople.userBookings", timeout = 10, memory = 256, mail = false, s3 = false, tables = { admins = "r", users = "r", bookings = "r" } }
-    admin_list_payments    = { handler = "handlers/adminPeople.listPayments", timeout = 15, memory = 256, mail = false, s3 = false, tables = { admins = "r", payments = "r" } }
-    admin_list_refunds     = { handler = "handlers/adminRefunds.listRefunds", timeout = 15, memory = 256, mail = false, s3 = false, tables = { admins = "r", refunds = "r" } }
-    admin_approve_refund   = { handler = "handlers/adminRefunds.approveRefund", timeout = 15, memory = 256, mail = true, s3 = false, tables = { admins = "r", refunds = "rw", bookings = "rw", payments = "rw", users = "r" } }
-    admin_reject_refund    = { handler = "handlers/adminRefunds.rejectRefund", timeout = 15, memory = 256, mail = true, s3 = false, tables = { admins = "r", refunds = "rw", bookings = "rw", users = "r" } }
+    # --- Admin (every route also re-checks the admin group + Admins table in the backend) ---
+    admin_catalog = { handler = "routes/adminCatalog.handler", timeout = 20, memory = 512, mail = false, s3 = true, tables = { admins = "r", packages = "rw" } }
+    admin_orders  = { handler = "routes/adminOrders.handler", timeout = 20, memory = 256, mail = true, s3 = false, tables = { admins = "r", bookings = "rw", payments = "rw", packages = "rw", refunds = "rw", users = "r" } }
+    admin_people  = { handler = "routes/adminPeople.handler", timeout = 15, memory = 256, mail = false, s3 = false, tables = { admins = "r", users = "r", bookings = "r", payments = "r" } }
+    admin_stats   = { handler = "routes/adminStats.handler", timeout = 60, memory = 512, mail = true, s3 = false, tables = { admins = "r", users = "r", packages = "r", bookings = "rw", payments = "r", refunds = "r" } }
   }
 
   # Plain configuration only - no secrets are stored in environment variables (the SMTP password lives in SSM Parameter Store).

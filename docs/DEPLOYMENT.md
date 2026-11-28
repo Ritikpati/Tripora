@@ -16,7 +16,7 @@ terraform validate
 terraform plan
 terraform apply
 ```
-What Terraform creates (roughly 400 resources – expect a long plan): 7 DynamoDB tables with GSIs, 2 Cognito pools + clients + `admin` group, 30 Lambda functions with their own IAM roles and log groups, the **three** REST APIs (public 2 routes, customer 9, admin 18, each with CORS, its own stage and – for customer/admin – its own Cognito authorizer), an SSM parameter for the SMTP password, 2 private S3 buckets, a CloudFront distribution (Origin Access Control, SPA fallback, `/images/*` behaviour) and `config.json` (the runtime settings the React app reads).
+What Terraform creates (roughly 310 resources – expect a long plan): 7 DynamoDB tables with GSIs, 2 Cognito pools + clients + `admin` group, 9 Lambda functions with their own IAM roles and log groups, the **three** REST APIs (public 2 routes, customer 9, admin 18, each with CORS, its own stage and – for customer/admin – its own Cognito authorizer), an SSM parameter for the SMTP password, 2 private S3 buckets, a CloudFront distribution (Origin Access Control, SPA fallback, `/images/*` behaviour) and `config.json` (the runtime settings the React app reads).
 
 Useful outputs: `terraform output` (site_url, admin_portal_url, public_api_url, customer_api_url, admin_api_url, pool IDs, table names).
 
@@ -71,17 +71,20 @@ Admin portal → Overview → **Send travel reminders**, or set `enable_reminder
 
 If your domain's DNS is hosted elsewhere, leave both variables empty, use the CloudFront URL, and create a CNAME manually after adding an ACM certificate yourself.
 
-## 3. GitHub Actions (optional CI/CD)
-1. Create a state bucket once (name must be unique):
-   ```bash
-   aws s3api create-bucket --bucket YOUR-TF-STATE-BUCKET --region us-east-1
-   aws s3api put-bucket-versioning --bucket YOUR-TF-STATE-BUCKET --versioning-configuration Status=Enabled
-   ```
-   (outside us-east-1 add `--create-bucket-configuration LocationConstraint=<region>`).
-2. Create an IAM OIDC identity provider for `token.actions.githubusercontent.com` and an IAM role whose trust policy allows `repo:YOUR-ORG/YOUR-REPO:ref:refs/heads/main`. Attach permissions to manage the resources above (for a first run `AdministratorAccess` is simplest; tighten later).
-3. In the repository add secrets `AWS_ROLE_ARN`, `TF_STATE_BUCKET`, and optional variables `AWS_REGION`, `DOMAIN_NAME`, `HOSTED_ZONE_NAME`, `ADMIN_EMAIL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `MAIL_FROM`. Set the SMTP password with the `aws ssm put-parameter` command from 1.4 (not in GitHub).
-4. Optional: run `npm install` once in `frontend/` and commit `package-lock.json` – the workflow then uses `npm ci` for reproducible builds (without it, it falls back to `npm install`).
-5. Push to `main`: tests → backend build → `terraform apply` → build → S3 sync → CloudFront invalidation. Seeding and admin creation are still one-time manual steps (1.1, 1.2).
+## 3. GitHub Actions (optional CI/CD with access keys)
+The workflow runs the tests, builds the backend, runs `terraform apply` with your committed `infra/terraform.tfvars`, then builds and uploads the frontend and invalidates CloudFront. It signs in to AWS with an access key (no OIDC).
+
+1. Create the Terraform state bucket once (see below) and commit `infra/terraform.tfvars` (it holds no secrets – the SMTP password lives in SSM).
+2. Repository **secrets** (*Settings → Secrets and variables → Actions → Secrets*): `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` only if your sandbox gives temporary keys (these expire – update all three when you start a new session).
+3. Repository **variables** (*… → Variables*): `AWS_REGION` (same as `aws_region` in tfvars) and `TF_STATE_BUCKET`.
+4. Push to `main`.
+
+State bucket (name must be globally unique):
+```bash
+aws s3api create-bucket --bucket YOUR-TF-STATE-BUCKET --region us-east-1
+aws s3api put-bucket-versioning --bucket YOUR-TF-STATE-BUCKET --versioning-configuration Status=Enabled
+```
+(outside us-east-1 add `--create-bucket-configuration LocationConstraint=<region>`). Seeding packages and creating the admin user are one-time manual steps (1.1, 1.2).
 
 ## 4. Local development
 ```bash

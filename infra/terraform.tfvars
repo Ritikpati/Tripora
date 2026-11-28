@@ -1,10 +1,14 @@
+# Tripora settings. This file is committed to the repo and used by GitHub Actions - it must contain NO secrets.
+# (The SMTP password lives in AWS SSM Parameter Store - see docs/DEPLOYMENT.md, section 1.4.)
 project_name = "tripora"
 environment  = "prod"
 aws_region   = "us-east-1"
 
-domain_name      = ""
-hosted_zone_name = ""
+# Custom domain: keep both "" to use the CloudFront URL
+domain_name      = "travel"
+hosted_zone_name = "364218292370.realhandsonlabs.net "
 
+# Email over SMTP (smtp_host = "" turns email off)
 smtp_host                = "smtp.gmail.com"
 smtp_port                = 587
 smtp_username            = "ritikranjanspiderhacker@gmail.com"
