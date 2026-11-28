@@ -1,0 +1,14 @@
+{
+  "name": "tripora-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tripora AWS Lambda backend (Node.js). The AWS SDK v3 is provided by the Lambda runtime; nodemailer (SMTP) is bundled by `npm run build`.",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  },
+  "engines": { "node": ">=20" }
+}

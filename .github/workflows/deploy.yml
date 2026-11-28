@@ -1,0 +1,112 @@
+name: Deploy Tripora
+
+# One-time setup (see docs/DEPLOYMENT.md, section "GitHub Actions"):
+#  - an S3 bucket for Terraform state (secret TF_STATE_BUCKET)
+#  - an IAM role GitHub can assume through OIDC (secret AWS_ROLE_ARN)
+#  - optional repository variables: AWS_REGION, DOMAIN_NAME, HOSTED_ZONE_NAME, ADMIN_EMAIL,
+#    SMTP_HOST, SMTP_PORT, SMTP_USERNAME, MAIL_FROM (the SMTP password is NOT set here - it lives in SSM Parameter Store)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: tripora-deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  TF_VAR_aws_region: ${{ vars.AWS_REGION || 'us-east-1' }}
+  TF_VAR_domain_name: ${{ vars.DOMAIN_NAME || '' }}
+  TF_VAR_hosted_zone_name: ${{ vars.HOSTED_ZONE_NAME || '' }}
+  TF_VAR_admin_notification_email: ${{ vars.ADMIN_EMAIL || '' }}
+  TF_VAR_smtp_host: ${{ vars.SMTP_HOST || '' }}
+  TF_VAR_smtp_port: ${{ vars.SMTP_PORT || '587' }}
+  TF_VAR_smtp_username: ${{ vars.SMTP_USERNAME || '' }}
+  TF_VAR_mail_from: ${{ vars.MAIL_FROM || '' }}
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+        working-directory: backend
+
+  deploy:
+    needs: test-backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      # Bundles the Lambda code together with nodemailer into backend/dist (Terraform zips that folder).
+      - name: Build backend
+        working-directory: backend
+        run: npm ci && npm run build
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+
+      - name: Terraform init (remote state)
+        working-directory: infra
+        run: |
+          cp backend.tf.example backend.tf
+          terraform init -input=false \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="region=${{ env.AWS_REGION }}"
+
+      - name: Terraform validate
+        working-directory: infra
+        run: terraform validate
+
+      - name: Terraform apply
+        working-directory: infra
+        run: terraform apply -input=false -auto-approve
+
+      - name: Read outputs
+        id: tf
+        working-directory: infra
+        run: |
+          echo "site_bucket=$(terraform output -raw site_bucket)" >> "$GITHUB_OUTPUT"
+          echo "distribution_id=$(terraform output -raw cloudfront_distribution_id)" >> "$GITHUB_OUTPUT"
+          echo "site_url=$(terraform output -raw site_url)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
+
+      # config.json is written by Terraform and must survive the sync (it is excluded from --delete).
+      - name: Upload frontend to S3
+        working-directory: frontend
+        run: |
+          aws s3 sync dist "s3://${{ steps.tf.outputs.site_bucket }}" --delete \
+            --exclude "config.json" --exclude "index.html" \
+            --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp dist/index.html "s3://${{ steps.tf.outputs.site_bucket }}/index.html" \
+            --cache-control "no-cache" --content-type "text/html"
+
+      - name: Invalidate CloudFront
+        run: aws cloudfront create-invalidation --distribution-id "${{ steps.tf.outputs.distribution_id }}" --paths "/*"
+
+      - run: echo "Deployed to ${{ steps.tf.outputs.site_url }}"

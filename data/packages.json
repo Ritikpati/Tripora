@@ -1,0 +1,367 @@
+[
+  {
+    "PackageID": "PK-1001",
+    "Name": "Goa Beach Escape",
+    "Destination": "Goa",
+    "Description": "Enjoy beautiful beaches, water sports and relaxing seaside experiences.",
+    "Price": 7999,
+    "Duration": "3 Days / 2 Nights",
+    "AvailableSeats": 40,
+    "Images": [
+      "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "Inclusions": [
+      "2 nights hotel stay with daily breakfast",
+      "Airport / railway station transfers",
+      "North and South Goa sightseeing",
+      "One water sports activity",
+      "Sunset cruise on the Mandovi river"
+    ],
+    "Exclusions": [
+      "Airfare or train fare to the destination",
+      "Personal expenses and shopping",
+      "Lunch and dinner unless mentioned",
+      "Travel insurance",
+      "Anything not listed under inclusions"
+    ],
+    "Itinerary": [
+      {
+        "day": 1,
+        "title": "Arrival and Baga Beach",
+        "description": "Arrive in Goa, check in, and spend the evening at Baga and Calangute beaches."
+      },
+      {
+        "day": 2,
+        "title": "North Goa sightseeing",
+        "description": "Visit Fort Aguada, Anjuna and Vagator, followed by a sunset cruise with live music."
+      },
+      {
+        "day": 3,
+        "title": "South Goa and departure",
+        "description": "Visit Old Goa churches and Colva Beach before your departure transfer."
+      }
+    ],
+    "Hotel": "3-star beachside resort, double occupancy, breakfast included",
+    "Transport": "Private AC cab for all transfers and sightseeing",
+    "Status": "Active",
+    "RatingSum": 239.2,
+    "RatingCount": 52,
+    "CreatedAt": "2026-01-01T00:00:00.000Z",
+    "UpdatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "PackageID": "PK-1002",
+    "Name": "Manali Adventure",
+    "Destination": "Manali",
+    "Description": "Explore snow-covered mountains, adventure activities and beautiful valleys.",
+    "Price": 12999,
+    "Duration": "5 Days / 4 Nights",
+    "AvailableSeats": 30,
+    "Images": [
+      "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "Inclusions": [
+      "4 nights hotel stay with breakfast and dinner",
+      "Volvo / private cab transfers from Chandigarh",
+      "Solang Valley snow activities",
+      "Rohtang Pass excursion (subject to permits)",
+      "Local sightseeing"
+    ],
+    "Exclusions": [
+      "Airfare or train fare to the destination",
+      "Personal expenses and shopping",
+      "Lunch and dinner unless mentioned",
+      "Travel insurance",
+      "Anything not listed under inclusions",
+      "Rohtang permit fees and adventure activity charges"
+    ],
+    "Itinerary": [
+      {
+        "day": 1,
+        "title": "Arrival in Manali",
+        "description": "Drive from Chandigarh to Manali, check in and relax by the Beas river."
+      },
+      {
+        "day": 2,
+        "title": "Local sightseeing",
+        "description": "Hadimba Temple, Vashisht hot springs, Mall Road and Old Manali cafes."
+      },
+      {
+        "day": 3,
+        "title": "Solang Valley",
+        "description": "Enjoy skiing, snow scooters and paragliding as the season allows."
+      },
+      {
+        "day": 4,
+        "title": "Rohtang Pass",
+        "description": "Day excursion to Rohtang Pass for snow views, subject to permits and weather."
+      },
+      {
+        "day": 5,
+        "title": "Departure",
+        "description": "Check out and drive back to Chandigarh."
+      }
+    ],
+    "Hotel": "3-star mountain-view hotel, double occupancy, breakfast and dinner included",
+    "Transport": "Private cab from Chandigarh and for all sightseeing",
+    "Status": "Active",
+    "RatingSum": 300.8,
+    "RatingCount": 64,
+    "CreatedAt": "2026-01-01T00:00:00.000Z",
+    "UpdatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "PackageID": "PK-1003",
+    "Name": "Kerala Nature Tour",
+    "Destination": "Kerala",
+    "Description": "Experience tea gardens, backwaters, waterfalls and scenic landscapes.",
+    "Price": 10999,
+    "Duration": "4 Days / 3 Nights",
+    "AvailableSeats": 35,
+    "Images": [
+      "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "Inclusions": [
+      "2 nights hotel + 1 night houseboat",
+      "Daily breakfast and houseboat meals",
+      "Munnar tea garden visit",
+      "Alleppey backwater cruise",
+      "Cochin to Cochin private transfers"
+    ],
+    "Exclusions": [
+      "Airfare or train fare to the destination",
+      "Personal expenses and shopping",
+      "Lunch and dinner unless mentioned",
+      "Travel insurance",
+      "Anything not listed under inclusions"
+    ],
+    "Itinerary": [
+      {
+        "day": 1,
+        "title": "Cochin to Munnar",
+        "description": "Drive to Munnar through waterfalls and spice plantations; evening at leisure."
+      },
+      {
+        "day": 2,
+        "title": "Munnar sightseeing",
+        "description": "Tea museum, Mattupetty Dam, Echo Point and tea garden walk."
+      },
+      {
+        "day": 3,
+        "title": "Munnar to Alleppey",
+        "description": "Drive to Alleppey and board a traditional houseboat for an overnight backwater cruise."
+      },
+      {
+        "day": 4,
+        "title": "Departure",
+        "description": "Disembark after breakfast and transfer to Cochin for departure."
+      }
+    ],
+    "Hotel": "Hill-station resort in Munnar and a private AC houseboat in Alleppey",
+    "Transport": "Private AC cab for the full itinerary",
+    "Status": "Active",
+    "RatingSum": 340.8,
+    "RatingCount": 71,
+    "CreatedAt": "2026-01-01T00:00:00.000Z",
+    "UpdatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "PackageID": "PK-1004",
+    "Name": "Kashmir Paradise",
+    "Destination": "Kashmir",
+    "Description": "Discover Dal Lake, Gulmarg and beautiful mountain destinations.",
+    "Price": 18999,
+    "Duration": "6 Days / 5 Nights",
+    "AvailableSeats": 25,
+    "Images": [
+      "https://images.unsplash.com/photo-1566837945700-30057527ade0?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "Inclusions": [
+      "3 nights hotel + 2 nights houseboat on Dal Lake",
+      "Daily breakfast and dinner",
+      "Shikara ride on Dal Lake",
+      "Gulmarg gondola ride (Phase 1)",
+      "Srinagar airport transfers and sightseeing cab"
+    ],
+    "Exclusions": [
+      "Airfare or train fare to the destination",
+      "Personal expenses and shopping",
+      "Lunch and dinner unless mentioned",
+      "Travel insurance",
+      "Anything not listed under inclusions",
+      "Gondola Phase 2 ticket and pony rides"
+    ],
+    "Itinerary": [
+      {
+        "day": 1,
+        "title": "Arrive in Srinagar",
+        "description": "Airport pickup, houseboat check-in and an evening Shikara ride."
+      },
+      {
+        "day": 2,
+        "title": "Srinagar gardens",
+        "description": "Mughal gardens: Nishat Bagh, Shalimar Bagh and Chashme Shahi."
+      },
+      {
+        "day": 3,
+        "title": "Gulmarg day trip",
+        "description": "Drive to Gulmarg for meadows and the gondola ride."
+      },
+      {
+        "day": 4,
+        "title": "Pahalgam",
+        "description": "Betaab Valley, Aru Valley and the Lidder river."
+      },
+      {
+        "day": 5,
+        "title": "Sonamarg",
+        "description": "Day excursion to Sonamarg and the Thajiwas glacier area."
+      },
+      {
+        "day": 6,
+        "title": "Departure",
+        "description": "Transfer to Srinagar airport."
+      }
+    ],
+    "Hotel": "Deluxe houseboat on Dal Lake and a 3-star hotel in Pahalgam/Gulmarg",
+    "Transport": "Private SUV for all transfers and sightseeing",
+    "Status": "Active",
+    "RatingSum": 431.2,
+    "RatingCount": 88,
+    "CreatedAt": "2026-01-01T00:00:00.000Z",
+    "UpdatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "PackageID": "PK-1005",
+    "Name": "Rajasthan Heritage Tour",
+    "Destination": "Rajasthan",
+    "Description": "Explore forts, palaces and traditional cultural experiences.",
+    "Price": 11999,
+    "Duration": "5 Days / 4 Nights",
+    "AvailableSeats": 30,
+    "Images": [
+      "https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "Inclusions": [
+      "4 nights heritage hotel stay with breakfast",
+      "Jaipur, Jodhpur and Udaipur sightseeing",
+      "Folk music and dance evening",
+      "Private AC cab between cities",
+      "Elephant-free Amber Fort jeep ride"
+    ],
+    "Exclusions": [
+      "Airfare or train fare to the destination",
+      "Personal expenses and shopping",
+      "Lunch and dinner unless mentioned",
+      "Travel insurance",
+      "Anything not listed under inclusions",
+      "Monument entry tickets and camera fees"
+    ],
+    "Itinerary": [
+      {
+        "day": 1,
+        "title": "Jaipur arrival",
+        "description": "Check in and visit Hawa Mahal and the City Palace."
+      },
+      {
+        "day": 2,
+        "title": "Jaipur sightseeing",
+        "description": "Amber Fort, Jantar Mantar and Johri Bazaar shopping."
+      },
+      {
+        "day": 3,
+        "title": "Jaipur to Jodhpur",
+        "description": "Drive to Jodhpur and visit Mehrangarh Fort."
+      },
+      {
+        "day": 4,
+        "title": "Jodhpur to Udaipur",
+        "description": "Ranakpur Jain temples en route; evening boat ride on Lake Pichola."
+      },
+      {
+        "day": 5,
+        "title": "Udaipur and departure",
+        "description": "City Palace visit before your departure transfer."
+      }
+    ],
+    "Hotel": "Heritage haveli-style hotels, double occupancy, breakfast included",
+    "Transport": "Private AC cab for all city transfers",
+    "Status": "Active",
+    "RatingSum": 211.5,
+    "RatingCount": 47,
+    "CreatedAt": "2026-01-01T00:00:00.000Z",
+    "UpdatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "PackageID": "PK-1006",
+    "Name": "Bali Holiday",
+    "Destination": "Bali",
+    "Description": "Enjoy tropical beaches, temples and unforgettable island experiences.",
+    "Price": 35999,
+    "Duration": "6 Days / 5 Nights",
+    "AvailableSeats": 20,
+    "Images": [
+      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "Inclusions": [
+      "5 nights resort stay with breakfast",
+      "Airport transfers in Bali",
+      "Ubud and Kintamani day tour",
+      "Tanah Lot and Uluwatu temple visits",
+      "Nusa Penida day trip"
+    ],
+    "Exclusions": [
+      "Airfare or train fare to the destination",
+      "Personal expenses and shopping",
+      "Lunch and dinner unless mentioned",
+      "Travel insurance",
+      "Anything not listed under inclusions",
+      "International airfare, visa and Bali tourism levy"
+    ],
+    "Itinerary": [
+      {
+        "day": 1,
+        "title": "Arrival in Bali",
+        "description": "Airport pickup and check in at your Seminyak resort."
+      },
+      {
+        "day": 2,
+        "title": "Ubud tour",
+        "description": "Tegalalang rice terraces, Ubud Monkey Forest and Tirta Empul temple."
+      },
+      {
+        "day": 3,
+        "title": "Kintamani and spa",
+        "description": "Mount Batur viewpoint, coffee plantation and an optional spa evening."
+      },
+      {
+        "day": 4,
+        "title": "Nusa Penida",
+        "description": "Day trip to Kelingking Beach and Angel's Billabong."
+      },
+      {
+        "day": 5,
+        "title": "Temples and sunset",
+        "description": "Tanah Lot and Uluwatu temples with the Kecak dance at sunset."
+      },
+      {
+        "day": 6,
+        "title": "Departure",
+        "description": "Free morning, then airport transfer."
+      }
+    ],
+    "Hotel": "4-star beach resort in Seminyak, double occupancy, breakfast included",
+    "Transport": "Private car with driver for tours; fast boat to Nusa Penida",
+    "Status": "Active",
+    "RatingSum": 456.0,
+    "RatingCount": 95,
+    "CreatedAt": "2026-01-01T00:00:00.000Z",
+    "UpdatedAt": "2026-01-01T00:00:00.000Z"
+  }
+]

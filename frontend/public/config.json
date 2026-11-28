@@ -1,0 +1,13 @@
+{
+  "siteName": "Tripora",
+  "region": "",
+  "publicApiUrl": "",
+  "customerApiUrl": "",
+  "adminApiUrl": "",
+  "userPoolId": "",
+  "userPoolClientId": "",
+  "adminPoolId": "",
+  "adminPoolClientId": "",
+  "paymentMode": "simulation",
+  "imagesBaseUrl": ""
+}
