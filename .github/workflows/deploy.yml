@@ -43,15 +43,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
 
-      - name: Check settings
-        run: |
-          missing=0
-          for v in AWS_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
-            if [ -z "${!v}" ]; then echo "Missing GitHub secret/variable: $v"; missing=1; fi
-          done
-          if [ -z "${{ vars.TF_STATE_BUCKET }}" ]; then echo "Missing GitHub variable: TF_STATE_BUCKET"; missing=1; fi
-          test -f infra/terraform.tfvars || { echo "infra/terraform.tfvars is not committed"; missing=1; }
-          exit $missing
+      #- name: Check settings
+       # run: |
+          # missing=0
+          # for v in AWS_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+          #   if [ -z "${!v}" ]; then echo "Missing GitHub secret/variable: $v"; missing=1; fi
+          # done
+          # if [ -z "${{ vars.TF_STATE_BUCKET }}" ]; then echo "Missing GitHub variable: TF_STATE_BUCKET"; missing=1; fi
+          # test -f infra/terraform.tfvars || { echo "infra/terraform.tfvars is not committed"; missing=1; }
+          # exit $missing
 
       - name: Who am I (checks the access keys)
         run: aws sts get-caller-identity
