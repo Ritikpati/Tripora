@@ -79,6 +79,10 @@ jobs:
       - name: Terraform validate
         working-directory: infra
         run: terraform validate
+        
+      - name: Terraform plan
+        working-directory: infra
+        run: terraform plan
 
       - name: Terraform apply
         working-directory: infra
